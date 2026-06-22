@@ -1,6 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 
-const meta = import.meta as any;
+// These literal `import.meta.env.VITE_SUPABASE_*` reads are statically replaced
+// at build time by the `define` block in vite.config.ts, which bridges the
+// Supabase integration's NEXT_PUBLIC_*/SUPABASE_* env vars into these names.
+// They MUST be accessed as literals (not via an alias) for the replacement to work.
+const ENV_SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || '';
+const ENV_SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
 // Sanitizes pasted or environment credentials
 export function cleanSupabaseUrl(url: string): string {
@@ -30,8 +35,8 @@ export function getSupabaseCredentials() {
   const localUrl = localStorage.getItem('ocean_supabase_url');
   const localKey = localStorage.getItem('ocean_supabase_anon_key');
   
-  const rawUrl = localUrl || meta.env?.VITE_SUPABASE_URL || '';
-  const rawKey = localKey || meta.env?.VITE_SUPABASE_ANON_KEY || meta.env?.VITE_SUPABASE_PUBLISHABLE_KEY || '';
+  const rawUrl = localUrl || ENV_SUPABASE_URL;
+  const rawKey = localKey || ENV_SUPABASE_ANON_KEY;
 
   const finalUrl = cleanSupabaseUrl(rawUrl);
   const finalKey = cleanSupabaseKey(rawKey);
